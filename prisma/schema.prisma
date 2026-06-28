@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMINISTRADOR
+  GESTOR
+  OPERADOR
+  CONSULTA
+}
+
+enum Sex {
+  MASCULINO
+  FEMININO
+  OUTRO
+}
+
+enum DisabilityType {
+  FISICA
+  VISUAL
+  AUDITIVA
+  INTELECTUAL
+  MULTIPLA
+  PSICOSSOCIAL
+}
+
+enum DisabilityDegree {
+  LEVE
+  MODERADO
+  SEVERO
+}
+
+model Institution {
+  id           String   @id @default(uuid())
+  name         String
+  cnpj         String   @unique
+  phone        String?
+  email        String?
+  zipCode      String?  @map("zip_code")
+  street       String?
+  number       String?
+  neighborhood String?
+  city         String
+  state        String
+  responsible  String?
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  users User[]
+  pcds  Pcd[]
+
+  @@map("institutions")
+}
+
+model User {
+  id            String      @id @default(uuid())
+  name          String
+  email         String      @unique
+  password      String
+  role          Role        @default(OPERADOR)
+  institutionId String?     @map("institution_id")
+  institution   Institution? @relation(fields: [institutionId], references: [id])
+  active        Boolean     @default(true)
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Pcd {
+  id            String       @id @default(uuid())
+  name          String
+  cpf           String       @unique
+  cns           String?
+  birthDate     DateTime?    @map("birth_date")
+  sex           Sex?
+  phone         String?
+  email         String?
+  zipCode       String?      @map("zip_code")
+  street        String?
+  number        String?
+  neighborhood  String?
+  city          String
+  state         String
+  institutionId String?      @map("institution_id")
+  institution   Institution? @relation(fields: [institutionId], references: [id])
+  observations  String?
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  disabilities Disability[]
+
+  @@map("pcds")
+}
+
+model Disability {
+  id          String          @id @default(uuid())
+  pcdId       String          @map("pcd_id")
+  pcd         Pcd             @relation(fields: [pcdId], references: [id], onDelete: Cascade)
+  type        DisabilityType
+  degree      DisabilityDegree?
+  cid         String?
+  description String?
+
+  @@map("disabilities")
+}
